@@ -5,7 +5,8 @@ J = json.load(open(sys.argv[1])); N = int(sys.argv[2]) if len(sys.argv) > 2 else
 T = O.final_set(); n = len(T); specs = collections.defaultdict(list)
 for i, t in enumerate(T): specs[t["doc"]].append(i)
 SP = list(specs.values())
-def pk(c, k): return 1.0 if n_ - c < k else 1.0 - math.comb(n_ - c, k) / math.comb(n_, k)
+def pk(c, k):
+    c = int(round(c)); return 1.0 if n_ - c < k else 1.0 - math.comb(n_ - c, k) / math.comb(n_, k)
 n_ = N
 def metrics(name):
     m = J[name]; c = m["per_task_c"]; return {"greedy": m["greedy_per_task"], "pass1": [pk(x, 1) for x in c], f"pass{min(8, N)}": [pk(x, min(8, N)) for x in c]}

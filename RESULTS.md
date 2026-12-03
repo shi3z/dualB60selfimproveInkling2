@@ -165,6 +165,21 @@ Out-of-template evaluation set (`code_ood.py`, `tests/m7_ood_verify.py`): 261 di
 | final hold-out | NOT YET CREATED: must be a different seed AND new kinds, generated once, evaluated at most at the end of a study | final claims | never |
 Tiers: A trained task itself (train kinds), B same spec different inputs (train kinds, fresh seeds), C same algorithm different spec (code_ood caesar/topwords/gcd/balanced/merge variants), D unseen algorithms (code_ood other kinds, fix_*), E compositions (code_comp), F retention (qa_hard, general NLL). Statistics: spec-level bootstrap (instances of one spec are not independent) and paired sign test on the same tasks.
 
+
+### Independent out-of-template evaluation (code_ood.final_set seed 20261204: 253 instances / 162 specs / 11 kinds; 8 samples at T=1, greedy; MEASURED on 2xB60, 2 seeds)
+Calibration of the base on a separate split (seed 20261203, 261 tasks) gave greedy .743 overall; kinds with headroom (caesar .00, topwords .09, merge .57, gcd .64, balanced .64) were kept in full, ceiling kinds (1.00) as a 30-instance regression check. Spec-level paired bootstrap (4000 resamples; instances of one spec resampled together); full per-kind table in /data/autoinkling/ood_stats.txt (`tests/m8_ood_stats.py`).
+| metric (all 253) | base | codeh_s1 diff [95% CI] | codeh_s2 diff [95% CI] |
+|---|---|---|---|
+| greedy | .379 [.311,.451] | +.123 [+.076,+.172] | +.158 [+.109,+.211] |
+| pass@1 | .247 [.214,.282] | +.230 [+.188,+.271] | +.237 [+.192,+.279] |
+| pass@8 | .715 [.651,.778] | +.079 [+.031,+.129] | +.071 [+.020,+.124] |
+| token entropy | .519 | .162 | .153 |
+| distinct solutions / 8 | .98 | .87 | .86 |
+Headroom kinds only (223): greedy .296 -> +.139 / +.179 (CIs exclude 0), pass@8 .677 -> +.090 / +.081 (CIs exclude 0). Ceiling kinds (30): greedy unchanged, pass@1 +.26/+.29 (pure sharpening).
+Per kind (greedy diff, both seeds): gcd +.27/+.27, balanced +.33/+.33, topwords +.19/+.32 (base .05), merge -.03/.00 (no gain at greedy, pass@8 +.09/+.16), **caesar .00/.00 (base greedy .00 and adapters .00: no gain at all, pass@8 +.05/-.05, CI includes 0)**.
+Base solves 0/8 on 72 instances (53 specs); adapters solve >=1/8 on 30 (s1) and 34 (s2). Caveat: instances selected for base 0/8 regress upward on any re-sampling; no base re-sample null was run yet, so this count is an upper bound on 'new capability' (to do: re-sample the base with another seed on the same 72).
+Reading: on unseen algorithms/specs the effect is more than pure sharpening (pass@8 gain with CIs excluding 0, reproduced in 2 seeds), but it is concentrated in kinds where the base already had partial skill (gcd, balanced, topwords, merge); it is absent where the base was at 0 (caesar). Diversity cost as before (entropy 30% of base). Seed 3 queued (run_hard_s3.sh).
+
 ## Rollout throughput (open problem)
 64 samples x 10 tokens = 20.6 s per job (about 34 ms/token), decoded one sample at a time (batch 1, prompt re-prefilled per sample). Falsified hypotheses by measurement: per-layer host sync (1.02x), CPU exp passes in sampling (1.00x). Not yet measured: breakdown prefill / GPU decode / logit transfer. Next: timing log per phase, prefill once per prompt, true batched decode.
 
